@@ -24,7 +24,7 @@ class DIS5K(Dataset):
         for f in sorted(im_dir.iterdir()):
             if not f.is_file() or f.suffix.lower() not in {".jpg", ".jpeg"}:
                 continue
-            cat = f.stem.split("#")[3]
+            cat = f.stem.split("__")[3]
             if categories is not None and cat not in categories:
                 continue
             gt = gt_dir / (f.stem + ".png")
