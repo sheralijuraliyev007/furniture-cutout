@@ -6,3 +6,4 @@ __pycache__/
 *.pt
 .DS_Store
 .ipynb_checkpoints/
+DIS5K_safe.zip
