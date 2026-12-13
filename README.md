@@ -90,6 +90,12 @@ Full epoch-by-epoch log: [`runs/baseline/log.csv`](runs/baseline/log.csv) *(not 
 
 ## Qualitative findings
 
+**Good case:**
+![Clean prediction on isolated object](docs/images/good_example.png)
+
+**Failure case:**
+![Hallucinated mask on cluttered scene](docs/images/failure_example.png)
+
 Running inference on held-out furniture validation images (`scripts/infer.py`) surfaced a clear pattern:
 
 **Works well**: single, clearly isolated furniture objects on plain or simple backgrounds (sand, grass, deck, plain walls). Edges — including thin legs and crossbars — are captured with only minor fraying.
