@@ -18,8 +18,10 @@ STD = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
 
 
 class DIS5K(Dataset):
-    def __init__(self, split="DIS-TR", categories=None, size=512, train=False):
-        im_dir, gt_dir = DATA / split / "im", DATA / split / "gt"
+    def __init__(self, split="DIS-TR", categories=None, size=512, train=False,
+                 root=None, gt_folder="gt"):
+        data_root = Path(root) if root is not None else DATA
+        im_dir, gt_dir = data_root / split / "im", data_root / split / gt_folder
         self.items = []
         for f in sorted(im_dir.iterdir()):
             if not f.is_file() or f.suffix.lower() not in {".jpg", ".jpeg"}:
@@ -31,7 +33,6 @@ class DIS5K(Dataset):
             if gt.exists():
                 self.items.append((f, gt, cat))
         self.size, self.train = size, train
-
     def __len__(self):
         return len(self.items)
 

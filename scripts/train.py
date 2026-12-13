@@ -7,6 +7,7 @@ from torch.utils.data import DataLoader, WeightedRandomSampler
 import segmentation_models_pytorch as smp
 
 from src.dataset import DIS5K, CORE_FURNITURE
+from src.dataset_noisy import NoisyDIS5K
 from src.losses import SegLoss
 from src.metrics import iou_per_sample, boundary_iou_per_sample
 
@@ -22,6 +23,7 @@ def parse():
     p.add_argument("--furniture-weight", type=float, default=4.0)
     p.add_argument("--limit", type=int, default=0, help="use only N train images (smoke test)")
     p.add_argument("--resume", action="store_true")
+    p.add_argument("--noisy", action="store_true", help="train on noisy (corrupted) labels instead of clean")
     return p.parse_args()
 
 
@@ -42,12 +44,13 @@ def evaluate(model, loader, device):
 def main():
     a = parse()
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    DatasetClass = NoisyDIS5K if a.noisy else DIS5K
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     print("device:", device, "| out:", out)
 
     # ---- data ----
-    train_ds = DIS5K("DIS-TR", size=a.size, train=True)
+    train_ds = DatasetClass("DIS-TR", size=a.size, train=True)
     if a.limit:
         step = max(1, len(train_ds.items) // a.limit)
         train_ds.items = train_ds.items[::step][: a.limit]
@@ -58,9 +61,9 @@ def main():
     train_loader = DataLoader(train_ds, batch_size=a.batch_size, sampler=sampler,
                               num_workers=a.workers, pin_memory=pin, drop_last=True)
     val_all = DataLoader(DIS5K("DIS-VD", size=a.size), batch_size=a.batch_size,
-                         num_workers=a.workers, pin_memory=pin)
+                     num_workers=a.workers, pin_memory=pin)
     val_fur = DataLoader(DIS5K("DIS-VD", categories=CORE_FURNITURE, size=a.size),
-                         batch_size=a.batch_size, num_workers=a.workers, pin_memory=pin)
+                     batch_size=a.batch_size, num_workers=a.workers, pin_memory=pin)
     print(f"train {len(train_ds)} | val all {len(val_all.dataset)} | val furniture {len(val_fur.dataset)}")
 
     # ---- model / optimisation ----
