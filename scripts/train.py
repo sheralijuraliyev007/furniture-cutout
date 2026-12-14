@@ -24,6 +24,7 @@ def parse():
     p.add_argument("--limit", type=int, default=0, help="use only N train images (smoke test)")
     p.add_argument("--resume", action="store_true")
     p.add_argument("--noisy", action="store_true", help="train on noisy (corrupted) labels instead of clean")
+    p.add_argument("--furniture-only", action="store_true", help="restrict training to furniture categories only, no oversampling")
     return p.parse_args()
 
 
@@ -54,6 +55,9 @@ def main():
     if a.limit:
         step = max(1, len(train_ds.items) // a.limit)
         train_ds.items = train_ds.items[::step][: a.limit]
+
+    if a.furniture_only:
+        train_ds.items = [item for item in train_ds.items if item[2] in CORE_FURNITURE]
     weights = [a.furniture_weight if c in CORE_FURNITURE else 1.0
                for _, _, c in train_ds.items]
     sampler = WeightedRandomSampler(weights, num_samples=len(train_ds), replacement=True)
